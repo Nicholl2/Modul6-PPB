@@ -22,8 +22,11 @@ async function request(path, options = {}) {
 }
 
 export const Api = {
-  getSensorReadings() {
-    return request("/api/readings");
+  getSensorReadings(page = 1, limit = 20) {
+    const qs = `?page=${encodeURIComponent(page)}&limit=${encodeURIComponent(
+      limit
+    )}`;
+    return request(`/api/readings${qs}`);
   },
   getThresholds() {
     return request("/api/thresholds");

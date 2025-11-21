@@ -6,6 +6,7 @@ import {
   StyleSheet,
   RefreshControl,
   ActivityIndicator,
+  Button,
 } from "react-native";
 import { useFocusEffect } from "@react-navigation/native";
 import { useMqttSensor } from "../hooks/useMqttSensor.js";
@@ -19,23 +20,31 @@ export function MonitoringScreen() {
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [apiError, setApiError] = useState(null);
+  const [page, setPage] = useState(1);
+  const [limit] = useState(10);
+  const [totalPages, setTotalPages] = useState(1);
 
-  const fetchReadings = useCallback(async () => {
-    setLoading(true);
-    setApiError(null);
-    try {
-      const data = await Api.getSensorReadings();
-      setReadings(data ?? []);
-    } catch (err) {
-      setApiError(err.message);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const fetchReadings = useCallback(
+    async (pageToFetch = page) => {
+      setLoading(true);
+      setApiError(null);
+      try {
+        const result = await Api.getSensorReadings(pageToFetch, limit);
+        setReadings(result?.data ?? []);
+        setPage(result?.page ?? pageToFetch);
+        setTotalPages(result?.totalPages ?? 1);
+      } catch (err) {
+        setApiError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    },
+    [limit, page]
+  );
 
   useFocusEffect(
     useCallback(() => {
-      fetchReadings();
+      fetchReadings(page);
     }, [fetchReadings])
   );
 
@@ -47,6 +56,18 @@ export function MonitoringScreen() {
       setRefreshing(false);
     }
   }, [fetchReadings]);
+
+  function goNext() {
+    if (page < totalPages) {
+      fetchReadings(page + 1);
+    }
+  }
+
+  function goPrev() {
+    if (page > 1) {
+      fetchReadings(page - 1);
+    }
+  }
 
   return (
     <SafeAreaView style={{ flex: 1 }} edges={["top", "bottom"]}>
@@ -98,6 +119,11 @@ export function MonitoringScreen() {
         data={readings}
         keyExtractor={(item) => item.id}
       />
+      <View style={styles.paginationRow}>
+        <Button title="Sebelumnya" onPress={goPrev} disabled={page <= 1 || loading} />
+        <Text style={styles.pageText}>{`Halaman ${page} / ${totalPages}`}</Text>
+        <Button title="Berikutnya" onPress={goNext} disabled={page >= totalPages || loading} />
+      </View>
     </ScrollView>
     </SafeAreaView>
   );
@@ -149,6 +175,17 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: 16,
+    fontWeight: "600",
+  },
+  paginationRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: 8,
+    paddingVertical: 8,
+  },
+  pageText: {
+    fontSize: 14,
     fontWeight: "600",
   },
 });
