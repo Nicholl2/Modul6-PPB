@@ -7,6 +7,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 import { MonitoringScreen } from "./src/screens/MonitoringScreen.js";
 import { ControlScreen } from "./src/screens/ControlScreen.js";
 import { assertConfig } from "./src/services/config.js";
+import { AboutScreen } from "./src/screens/AboutScreen.js";
 
 const Tab = createBottomTabNavigator();
 
@@ -46,6 +47,7 @@ export default function App() {
         >
           <Tab.Screen name="Monitoring" component={MonitoringScreen} />
           <Tab.Screen name="Control" component={ControlScreen} />
+          <Tab.Screen name="About" component={AboutScreen} />
         </Tab.Navigator>
       </NavigationContainer>  
     </SafeAreaProvider>
