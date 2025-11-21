@@ -3,8 +3,12 @@ import { ReadingsModel } from "../models/readingsModel.js";
 export const ReadingsController = {
   async list(req, res) {
     try {
-      const data = await ReadingsModel.list();
-      res.json(data);
+      const page = Number(req.query.page) || 1;
+      const limit = Number(req.query.limit) || 20;
+
+      const result = await ReadingsModel.list(page, limit);
+
+      res.json(result);
     } catch (error) {
       res.status(500).json({ error: error.message });
     }
